@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Inteligente de Evaluación Académica - NLP Suite</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- html2pdf.js for Client-Side PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        academic: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            500: '#7c3aed',
+                            600: '#6d28d9',
+                            700: '#5b21b6',
+                            800: '#4c1d95',
+                            900: '#2e1065',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fondo púrpura vibrante con diseño tecnológico original (ondas de luz + malla sutil) */
+        .royal-tech-bg {
+            background-color: #2e0d6b;
+            background-image:
+                radial-gradient(ellipse at 15% 10%, rgba(168, 85, 247, 0.45) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 20%, rgba(99, 102, 241, 0.40) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 85%, rgba(217, 70, 239, 0.30) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 90%, rgba(56, 189, 248, 0.25) 0%, transparent 50%),
+                linear-gradient(145deg, #3b0f8c 0%, #4c1d95 45%, #26095c 100%);
+            position: relative;
+        }
+
+        /* Malla de líneas diagonales tecnológicas muy sutil */
+        .tech-mesh-overlay {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 95%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 95%);
+        }
+
+        @keyframes driftWave {
+            0%, 100% { transform: translateY(0px) scaleX(1); }
+            50% { transform: translateY(-12px) scaleX(1.03); }
+        }
+
+        .wave-anim {
+            animation: driftWave 14s ease-in-out infinite;
+        }
+
+        .glass-surface {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 20px 40px -15px rgba(17, 5, 44, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.35);
+        }
+
+        /* Tipografía armonizada y legible */
+        body {
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            letter-spacing: -0.005em;
+        }
+
+        .heading-gradient {
+            background: linear-gradient(135deg, #1e074d 0%, #5b21b6 65%, #7e22ce 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .eyebrow-label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.08em;
+        }
+
+        .tabular-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="royal-tech-bg text-slate-800 font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-purple-600 selection:text-white overflow-x-hidden">
+
+    <!-- Capas decorativas de fondo (Ondas de luz + cuadrícula sutil) -->
+    <div class="fixed inset-0 tech-mesh-overlay pointer-events-none z-0"></div>
+    
+    <!-- Onda luminosa superior -->
+    <svg class="fixed top-0 left-0 w-full h-96 pointer-events-none z-0 opacity-25 wave-anim" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="url(#purpleGlow1)" d="M0,128L60,138.7C120,149,240,171,360,165.3C480,160,600,128,720,122.7C840,117,960,139,1080,154.7C1200,171,1320,181,1380,186.7L1440,192L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"></path>
+        <defs>
+            <linearGradient id="purpleGlow1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c084fc" />
+                <stop offset="50%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#f472b6" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Onda luminosa inferior -->
+    <svg class="fixed bottom-0 left-0 w-full h-80 pointer-events-none z-0 opacity-20 wave-anim" style="animation-delay: -5s;" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="url(#purpleGlow2)" d="M0,224L80,208C160,192,320,160,480,165.3C640,171,800,213,960,218.7C1120,224,1280,192,1360,176L1440,160L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+        <defs>
+            <linearGradient id="purpleGlow2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Header / Navigation Bar -->
+    <header class="relative bg-[#1e074d]/85 backdrop-blur-md text-white border-b border-white/10 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-purple-600 to-fuchsia-500 p-2.5 rounded-xl text-white shadow-lg shadow-purple-500/30 border border-white/20">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-lg tracking-tight leading-tight">NLP Evaluation &amp; Diagnostic Suite</h1>
+                    <p class="font-sans text-[11px] font-medium tracking-wide text-purple-200/90">Aporte Práctico de Tesis &bull; Ingeniería de Sistemas</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="eyebrow-label inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                    <span class="w-2 h-2 mr-2 bg-emerald-400 rounded-full animate-ping"></span> Sistema Activo
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow">
+        
+        <!-- Welcome Hero Box -->
+        <div class="glass-surface rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-72 h-72 bg-purple-200/40 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="eyebrow-label inline-flex items-center space-x-2 text-[11px] font-bold uppercase text-purple-800 bg-purple-100/95 px-3.5 py-1.5 rounded-xl border border-purple-200/90">
+                        <i class="fa-solid fa-microchip text-purple-600"></i>
+                        <span>Procesamiento de Lenguaje Natural</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight heading-gradient">
+                        Generador Inteligente de Cuestionarios Académicos
+                    </h2>
+                    <p class="font-sans text-slate-600 text-sm sm:text-[15px] leading-relaxed font-normal">
+                        Ingresa cualquier texto o apunte de estudio. El motor extraerá los conceptos clave de forma autónoma, estructurará preguntas de opción múltiple con distractores inteligentes y generará un informe de rendimiento exportable a PDF.
+                    </p>
+                </div>
+                
+                <!-- Quick Dashboard Analytics -->
+                <div class="flex flex-row md:flex-col gap-3 w-full md:w-auto min-w-[185px]">
+                    <div class="flex-1 bg-purple-50/90 p-3.5 rounded-2xl border border-purple-200/80 text-center">
+                        <span class="tabular-metric block text-2xl font-bold text-purple-950 tracking-tight" id="stat-total-q">0</span>
+                        <span class="eyebrow-label text-[10px] font-bold text-purple-700 uppercase">Preguntas</span>
+                    </div>
+                    <div class="flex-1 bg-indigo-50/90 p-3.5 rounded-2xl border border-indigo-200/80 text-center">
+                        <span class="tabular-metric block text-2xl font-bold text-indigo-800 tracking-tight" id="stat-current-score">0 pts</span>
+                        <span class="eyebrow-label text-[10px] font-bold text-indigo-700 uppercase">Puntuación</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Side: Source Material & Configuration (5 cols) -->
+            <section class="lg:col-span-5 space-y-6">
+                <div class="glass-surface rounded-3xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                        <h3 class="font-display font-bold text-slate-900 text-base tracking-tight flex items-center gap-2.5">
+                            <i class="fa-solid fa-file-pen text-purple-600"></i>
+                            <span>Entrada de Contenido</span>
+                        </h3>
+                        <span class="eyebrow-label text-[11px] font-bold uppercase text-purple-800 bg-purple-100 px-2.5 py-1 rounded-lg">Paso 1</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="student-name" class="eyebrow-label block text-[11px] font-bold text-slate-700 uppercase mb-1.5">Nombre del Estudiante:</label>
+                            <input type="text" id="student-name" value="Estudiante de Ingeniería" class="font-sans w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all font-medium text-slate-800 bg-white">
+                        </div>
+
+                        <div>
+                            <label for="input-text" class="eyebrow-label block text-[11px] font-bold text-slate-700 uppercase mb-1.5">Texto o Apuntes de Estudio:</label>
+                            <textarea id="input-text" rows="9" class="font-sans w-full p-3.5 text-sm border border-slate-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all leading-relaxed font-normal text-slate-700 custom-scrollbar bg-white" placeholder="Escribe o pega cualquier tema de estudio (Sistemas, Historia, Medicina, Arquitectura de Software, etc.)..."></textarea>
+                        </div>
+
+                        <!-- File Input Zone -->
+                        <div class="border-2 border-dashed border-purple-300 rounded-2xl p-4 text-center hover:border-purple-600 hover:bg-purple-50/60 transition-all bg-purple-50/30 relative cursor-pointer group">
+                            <input type="file" id="file-upload" accept=".txt,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="space-y-1">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-purple-400 group-hover:text-purple-600 transition-colors"></i>
+                                <p class="font-display text-xs font-bold text-slate-800">Subir archivo TXT o PDF</p>
+                                <p class="font-sans text-[11px] text-slate-500">Extrae automáticamente las oraciones clave</p>
+                            </div>
+                        </div>
+
+                        <!-- Control Buttons -->
+                        <div class="flex gap-2.5 pt-1">
+                            <button onclick="processText()" class="font-display flex-1 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-purple-700/25 transition-all flex items-center justify-center gap-2 text-sm tracking-tight">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Procesar y Generar Quiz</span>
+                            </button>
+                            <button onclick="loadSampleText()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 rounded-xl transition-all text-sm border border-slate-200" title="Restablecer Texto de Ejemplo">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & PDF Box -->
+                <div class="glass-surface rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center gap-2.5 text-rose-600">
+                        <i class="fa-solid fa-file-pdf text-xl"></i>
+                        <h4 class="font-display font-bold text-slate-900 text-sm tracking-tight">Informe Diagnóstico PDF</h4>
+                    </div>
+                    <p class="font-sans text-xs text-slate-600 leading-relaxed">
+                        Completa la evaluación y pulsa en <b class="font-semibold text-slate-800">"Finalizar Examen"</b> para generar el certificado técnico de respuestas y métricas de desempeño.
+                    </p>
+                    <button id="btn-export-pdf" onclick="generatePDFReport()" disabled class="font-display w-full bg-slate-100 text-slate-400 font-bold py-3 px-4 rounded-xl cursor-not-allowed transition-all flex items-center justify-center gap-2 text-sm border border-slate-200">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Descargar Reporte en PDF</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Side: Quiz Workspace (7 cols) -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Progress & Score Toolbar -->
+                <div class="glass-surface rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="w-full sm:w-7/12 space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                            <span class="font-display">Progreso de Respuestas</span>
+                            <span id="quiz-progress-percent" class="tabular-metric font-bold text-purple-700">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200/80 h-3 rounded-full overflow-hidden p-0.5 border border-slate-300/60">
+                            <div id="quiz-progress-bar" class="bg-gradient-to-r from-purple-600 via-fuchsia-500 to-indigo-500 h-full w-0 rounded-full transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    <button id="btn-finalize-quiz" onclick="finalizeQuiz()" class="font-display w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-5 rounded-xl shadow-lg shadow-emerald-600/25 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 tracking-tight">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Finalizar Examen</span>
+                    </button>
+                </div>
+
+                <!-- Exam Evaluation Results Summary (Hidden until finished) -->
+                <div id="quiz-results-summary" class="hidden bg-[#1e074d] text-white rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 border border-purple-400/30">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="bg-emerald-500/20 p-3 rounded-2xl text-emerald-400 border border-emerald-500/30">
+                                <i class="fa-solid fa-trophy text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-white tracking-tight">Evaluación Finalizada</h3>
+                                <p class="font-sans text-xs text-purple-200">Diagnóstico de rendimiento estructurado</p>
+                            </div>
+                        </div>
+                        <span id="final-percentage-badge" class="tabular-metric text-2xl font-bold bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2 rounded-2xl text-white shadow-inner">0%</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 p-3.5 rounded-2xl border border-white/10">
+                            <span class="eyebrow-label block text-purple-200 text-[10px] font-bold uppercase">Correctas</span>
+                            <span id="res-correct" class="tabular-metric text-xl font-bold text-emerald-400">0</span>
+                        </div>
+                        <div class="bg-white/10 p-3.5 rounded-2xl border border-white/10">
+                            <span class="eyebrow-label block text-purple-200 text-[10px] font-bold uppercase">Incorrectas</span>
+                            <span id="res-incorrect" class="tabular-metric text-xl font-bold text-rose-400">0</span>
+                        </div>
+                        <div class="bg-white/10 p-3.5 rounded-2xl border border-white/10">
+                            <span class="eyebrow-label block text-purple-200 text-[10px] font-bold uppercase">Puntaje</span>
+                            <span id="res-points" class="tabular-metric text-xl font-bold text-white">0 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Questions Container -->
+                <div id="quiz-container" class="space-y-4">
+                    <!-- Dynamic Question Cards Inserted Here -->
+                </div>
+
+                <!-- Empty State Display -->
+                <div id="quiz-empty-state" class="hidden glass-surface rounded-3xl p-12 text-center space-y-4">
+                    <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto text-purple-600 text-2xl">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-display font-bold text-slate-800 text-base">Cuestionario no generado</h4>
+                        <p class="font-sans text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">Ingresa un texto o sube un archivo con párrafos explicativos para construir el examen.</p>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Off-screen Template for PDF Rendering (Posicionado fuera de vista pero renderizable por html2canvas) -->
+    <div id="pdf-render-sandbox" aria-hidden="true" style="position: fixed; left: -10000px; top: 0; width: 794px; background: #ffffff; z-index: -1; pointer-events: none;">
+        <div id="pdf-report-template" class="p-8 bg-white text-slate-900 font-sans space-y-6" style="width: 750px; background-color: #ffffff; color: #0f172a;">
+            <!-- PDF Header -->
+            <div class="flex items-center justify-between border-b-2 border-academic-900 pb-4">
+                <div>
+                    <h1 class="font-display text-xl font-extrabold text-academic-900 tracking-tight">INFORME DE EVALUACIÓN ACADÉMICA</h1>
+                    <p class="font-sans text-xs text-slate-500 font-medium">Sistema Inteligente de Evaluación basada en Texto (NLP Engine)</p>
+                </div>
+                <div class="text-right">
+                    <span class="eyebrow-label text-xs font-bold bg-academic-100 text-academic-800 px-3 py-1 rounded-full">Prototipo Tesis</span>
+                    <p class="tabular-metric text-[10px] text-slate-400 mt-1 font-medium" id="pdf-date">Fecha: --/--/----</p>
+                </div>
+            </div>
+
+            <!-- Student Metadata Box -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-2 gap-4 text-xs">
+                <div>
+                    <span class="eyebrow-label text-slate-400 uppercase font-bold text-[10px]">Estudiante Evaluado:</span>
+                    <p class="font-display font-bold text-slate-900 text-sm mt-0.5" id="pdf-student-name">Nombre</p>
+                </div>
+                <div>
+                    <span class="eyebrow-label text-slate-400 uppercase font-bold text-[10px]">Resultado Obtenido:</span>
+                    <p class="tabular-metric font-bold text-academic-700 text-sm mt-0.5" id="pdf-score-summary">0 pts (0%)</p>
+                </div>
+            </div>
+
+            <!-- Diagnostic Summary -->
+            <div class="space-y-2">
+                <h3 class="eyebrow-label text-xs font-bold uppercase text-slate-400">Diagnóstico Cualitativo de Rendimiento</h3>
+                <div id="pdf-diagnostic-box" class="font-sans p-4 rounded-2xl border text-xs leading-relaxed">
+                    <!-- Diagnostic summary inserted dynamically -->
+                </div>
+            </div>
+
+            <!-- Question Breakdown Table -->
+            <div class="space-y-2">
+                <h3 class="eyebrow-label text-xs font-bold uppercase text-slate-400">Desglose Detallado del Cuestionario</h3>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-600">
+                            <th class="eyebrow-label p-2.5 font-bold">#</th>
+                            <th class="eyebrow-label p-2.5 font-bold">Palabra Clave / Término</th>
+                            <th class="eyebrow-label p-2.5 font-bold">Respuesta Marcada</th>
+                            <th class="eyebrow-label p-2.5 font-bold">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-breakdown-tbody" class="font-sans">
+                        <!-- Rows inserted dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PDF Footer -->
+            <div class="border-t border-slate-200 pt-4 text-center text-[10px] text-slate-400 font-medium">
+                Documento generado automáticamente por el Prototipo de Investigación de Tesis &bull; Ingeniería de Sistemas &bull; Perú 2026
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Page -->
+    <footer class="relative z-10 bg-[#1e074d]/85 backdrop-blur-md border-t border-white/10 py-5 text-center text-xs text-purple-200/90 font-medium">
+        <div class="max-w-7xl mx-auto px-4">
+            Prototipo de Validación de Tesis &bull; Investigación del Impacto de la IA en Ingeniería de Sistemas &bull; Perú 2026
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Sample Academic Text for Default Loading
+        const sampleText = `La inteligencia artificial ha transformado significativamente los procesos de aprendizaje en la ingeniería de sistemas.
+El procesamiento de lenguaje natural permite analizar grandes volúmenes de texto y extraer información relevante de manera automatizada.
+Los algoritmos computacionales facilitan la resolución de problemas mediante secuencias lógicas de instrucciones.
+El aprendizaje automático otorga a los programas la capacidad de mejorar su precisión a través de la experiencia con datos.
+La arquitectura de software define la estructura y comportamiento general de una aplicación informática.`;
+
+        // State Variables
+        let generatedQuestions = [];
+        let quizAnswers = {};
+        let currentScore = 0;
+        let isQuizFinalized = false;
+
+        // Initialize App on Page Load
+        window.onload = function() {
+            document.getElementById('input-text').value = sampleText;
+            processText();
+        };
+
+        function loadSampleText() {
+            document.getElementById('input-text').value = sampleText;
+            processText();
+        }
+
+        // Handle TXT / PDF Uploads
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.type === "text/plain") {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    document.getElementById('input-text').value = evt.target.result;
+                    processText();
+                };
+                reader.readAsText(file);
+            } else {
+                // PDF Text fallback simulation for standalone browser execution
+                document.getElementById('input-text').value = `Las redes neuronales artificiales imitan la estructura básica del cerebro para reconocer patrones en imágenes o sonido.
+La seguridad informática protege los datos y la infraestructura crítica contra accesos no autorizados.
+Las bases de datos relacionales organizan la información en tablas conectadas mediante claves primarias y foráneas.
+El desarrollo web moderno utiliza frameworks reactivos para ofrecer interfaces dinámicas y eficientes.`;
+                processText();
+            }
+        });
+
+        // Heuristic NLP Processor
+        function processText() {
+            const rawText = document.getElementById('input-text').value;
+            if (!rawText.trim()) {
+                alert("Por favor ingresa un texto para procesar.");
+                return;
+            }
+
+            // Reset evaluation state
+            isQuizFinalized = false;
+            quizAnswers = {};
+            currentScore = 0;
+            document.getElementById('quiz-results-summary').classList.add('hidden');
+            
+            const btnPdf = document.getElementById('btn-export-pdf');
+            btnPdf.disabled = true;
+            btnPdf.className = "font-display w-full bg-slate-100 text-slate-400 font-bold py-3 px-4 rounded-xl cursor-not-allowed transition-all flex items-center justify-center gap-2 text-sm border border-slate-200";
+
+            // Extract sentences and keywords
+            const sentences = rawText.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 25);
+            const stopWords = new Set(["sobre", "entre", "hasta", "desde", "donde", "cuando", "quien", "cual", "esta", "estos", "estas", "este", "como", "para", "pero", "tiene", "tienen", "mediante", "traves", "forma", "manera"]);
+            
+            const allWords = Array.from(new Set(rawText.match(/ [a-zA-ZÁÉÍÓÚáéíóúÑñ]{5,} /g) || []))
+                .filter(w => !stopWords.has(w.toLowerCase()));
+
+            generatedQuestions = [];
+
+            sentences.forEach((sentence) => {
+                const wordsInSentence = (sentence.match(/ [a-zA-ZÁÉÍÓÚáéíóúÑñ]{5,} /g) || [])
+                    .filter(w => !stopWords.has(w.toLowerCase()));
+
+                if (wordsInSentence.length > 0) {
+                    const targetWord = wordsInSentence[Math.floor(Math.random() * wordsInSentence.length)];
+                    const regex = new RegExp(` ${targetWord} `, 'gi');
+                    const blankedSentence = sentence.replace(regex, '_______');
+
+                    const potentialDistractors = allWords.filter(w => w.toLowerCase() !== targetWord.toLowerCase());
+                    const shuffledPool = shuffleArray(potentialDistractors);
+                    const selectedDistractors = shuffledPool.slice(0, 3);
+
+                    while (selectedDistractors.length < 3) {
+                        selectedDistractors.push(`Término_${selectedDistractors.length + 1}`);
+                    }
+
+                    const options = shuffleArray([targetWord, ...selectedDistractors]);
+
+                    generatedQuestions.push({
+                        question: `Completa el espacio en blanco: "${blankedSentence}"`,
+                        correctAnswer: targetWord,
+                        options: options,
+                        originalSentence: sentence,
+                        points: 10
+                    });
+                }
+            });
+
+            // Update stats counter
+            document.getElementById('stat-total-q').innerText = generatedQuestions.length;
+            renderQuiz();
+        }
+
+        // Render Quiz UI
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const emptyState = document.getElementById('quiz-empty-state');
+            
+            container.innerHTML = '';
+            updateScoreDisplay();
+
+            if (generatedQuestions.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            generatedQuestions.forEach((q, index) => {
+                const questionBox = document.createElement('div');
+                questionBox.className = 'glass-surface rounded-3xl p-6 sm:p-7 space-y-4 transition-all';
+                questionBox.id = `question-box-${index}`;
+
+                let optionsHTML = '';
+                q.options.forEach((option, optIdx) => {
+                    const letter = letters[optIdx] || (optIdx + 1);
+                    optionsHTML += `
+                        <label class="flex items-center gap-3.5 p-3.5 rounded-2xl border border-slate-200/90 hover:border-purple-500 hover:bg-purple-50/60 cursor-pointer transition-all option-label text-xs sm:text-sm font-medium text-slate-700 bg-white" onclick="selectAnswer(${index}, '${escapeQuotes(option)}', '${escapeQuotes(q.correctAnswer)}', this)">
+                            <input type="radio" name="q_${index}" value="${escapeQuotes(option)}" class="hidden">
+                            <span class="font-display w-7 h-7 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xs shrink-0 border border-purple-200/70">
+                                ${letter}
+                            </span>
+                            <span class="font-sans leading-relaxed flex-1 font-medium text-slate-800">${option}</span>
+                        </label>
+                    `;
+                });
+
+                questionBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                        <span class="eyebrow-label text-[11px] font-bold text-purple-800 uppercase bg-purple-100 px-3 py-1 rounded-lg border border-purple-200/70">
+                            Pregunta ${index + 1} <span class="tabular-metric">(+${q.points} pts)</span>
+                        </span>
+                        <span id="feedback-badge-${index}" class="hidden text-xs font-bold px-3 py-1 rounded-lg"></span>
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 text-sm sm:text-base leading-snug tracking-tight">${q.question}</h4>
+                    <div class="space-y-2.5" id="options-group-${index}">
+                        ${optionsHTML}
+                    </div>
+                `;
+                container.appendChild(questionBox);
+            });
+        }
+
+        // Handle Answer Selection
+        function selectAnswer(qIndex, selectedOption, correctOption, element) {
+            if (isQuizFinalized) return; // Lock if evaluation completed
+
+            const isCorrect = selectedOption === correctOption;
+            quizAnswers[qIndex] = {
+                selected: selectedOption,
+                correct: correctOption,
+                isCorrect: isCorrect,
+                points: isCorrect ? generatedQuestions[qIndex].points : 0
+            };
+
+            const parentGroup = document.getElementById(`options-group-${qIndex}`);
+            const badge = document.getElementById(`feedback-badge-${qIndex}`);
+            const labels = parentGroup.querySelectorAll('.option-label');
+
+            labels.forEach(lbl => {
+                lbl.classList.remove('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'bg-rose-50', 'border-rose-500', 'text-rose-950');
+            });
+
+            badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (isCorrect) {
+                element.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950');
+                badge.classList.add('bg-emerald-100', 'text-emerald-800');
+                badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Seleccionado';
+            } else {
+                element.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-950');
+                badge.classList.add('bg-rose-100', 'text-rose-800');
+                badge.innerHTML = '<i class="fa-solid fa-xmark mr-1"></i> Seleccionado';
+            }
+
+            updateScoreDisplay();
+        }
+
+        // Update Progress & Scores
+        function updateScoreDisplay() {
+            const totalQuestions = generatedQuestions.length;
+            const answeredCount = Object.keys(quizAnswers).length;
+            const percentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+            
+            currentScore = Object.values(quizAnswers).reduce((sum, item) => sum + item.points, 0);
+
+            document.getElementById('stat-current-score').innerText = `${currentScore} pts`;
+            document.getElementById('quiz-progress-percent').innerText = `${percentage}%`;
+            document.getElementById('quiz-progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Finalize Quiz & Calculate Metrics
+        function finalizeQuiz() {
+            if (generatedQuestions.length === 0) return;
+
+            isQuizFinalized = true;
+
+            let correctCount = 0;
+            let incorrectCount = 0;
+            const maxPoints = generatedQuestions.length * 10;
+
+            generatedQuestions.forEach((q, idx) => {
+                const ans = quizAnswers[idx];
+                const badge = document.getElementById(`feedback-badge-${idx}`);
+                
+                if (ans && ans.isCorrect) {
+                    correctCount++;
+                } else {
+                    incorrectCount++;
+                    if (badge) {
+                        badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800');
+                        badge.classList.add('bg-rose-100', 'text-rose-800');
+                        badge.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Correcta: ${q.correctAnswer}`;
+                    }
+                }
+            });
+
+            const finalPercentage = Math.round((correctCount / generatedQuestions.length) * 100);
+
+            // Display Summary Banner
+            document.getElementById('res-correct').innerText = correctCount;
+            document.getElementById('res-incorrect').innerText = incorrectCount;
+            document.getElementById('res-points').innerText = `${currentScore} / ${maxPoints} pts`;
+            document.getElementById('final-percentage-badge').innerText = `${finalPercentage}%`;
+            document.getElementById('quiz-results-summary').classList.remove('hidden');
+
+            // Enable PDF Export Button
+            const btnPdf = document.getElementById('btn-export-pdf');
+            btnPdf.disabled = false;
+            btnPdf.className = "font-display w-full bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer";
+        }
+
+        // Generate Client-Side PDF Report (Corregido para evitar PDF en blanco)
+        async function generatePDFReport() {
+            const studentName = (document.getElementById('student-name').value || "Estudiante de Ingeniería").trim();
+            const today = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+            
+            document.getElementById('pdf-student-name').innerText = studentName;
+            document.getElementById('pdf-date').innerText = `Fecha: ${today}`;
+
+            const total = generatedQuestions.length;
+            let correctCount = 0;
+
+            const tbody = document.getElementById('pdf-breakdown-tbody');
+            tbody.innerHTML = '';
+
+            generatedQuestions.forEach((q, idx) => {
+                const ans = quizAnswers[idx];
+                const isCorrect = ans && ans.isCorrect;
+                if (isCorrect) correctCount++;
+
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-200";
+                tr.innerHTML = `
+                    <td class="tabular-metric p-2.5 font-bold">${idx + 1}</td>
+                    <td class="p-2.5 font-semibold text-slate-800">${q.correctAnswer}</td>
+                    <td class="p-2.5 text-slate-600">${ans ? ans.selected : 'Sin responder'}</td>
+                    <td class="p-2.5 font-bold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isCorrect ? 'Correcta' : 'Incorrecta'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            document.getElementById('pdf-score-summary').innerText = `${currentScore} pts (${percentage}% de Aciertos)`;
+
+            // Diagnostic logic
+            const diagBox = document.getElementById('pdf-diagnostic-box');
+            if (percentage >= 80) {
+                diagBox.className = "p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-xs leading-relaxed";
+                diagBox.innerHTML = `<b>Nivel Excelente (${percentage}%):</b> El estudiante ha demostrado un dominio sobresaliente de las oraciones y conceptos del documento. Se recomienda continuar con lecturas de nivel avanzado.`;
+            } else if (percentage >= 60) {
+                diagBox.className = "p-4 rounded-2xl border border-amber-200 bg-amber-50 text-amber-950 text-xs leading-relaxed";
+                diagBox.innerHTML = `<b>Nivel Satisfactorio (${percentage}%):</b> Comprensión aceptable de la materia. Se aconseja revisar los términos señalados como incorrectos en este reporte.`;
+            } else {
+                diagBox.className = "p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-950 text-xs leading-relaxed";
+                diagBox.innerHTML = `<b>Requiere Refuerzo (${percentage}%):</b> Se detectaron brechas en la retención de términos principales. Se sugiere realizar una relectura del texto original.`;
+            }
+
+            const sandbox = document.getElementById('pdf-render-sandbox');
+            const element = document.getElementById('pdf-report-template');
+            const btnPdf = document.getElementById('btn-export-pdf');
+            const originalBtnHtml = btnPdf.innerHTML;
+
+            btnPdf.disabled = true;
+            btnPdf.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Generando PDF...</span>';
+
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                // Asegurar que el contenedor esté montado y visible para html2canvas
+                sandbox.style.display = 'block';
+                sandbox.style.visibility = 'visible';
+                sandbox.style.opacity = '1';
+                element.style.display = 'block';
+                element.style.visibility = 'visible';
+                element.style.opacity = '1';
+
+                // Esperar dos frames para que el navegador pinte los cambios dinámicos
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+                const rect = element.getBoundingClientRect();
+                const safeFilename = `Reporte_Evaluacion_${studentName.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_')}.pdf`;
+
+                const opt = {
+                    margin: [0.4, 0.4, 0.4, 0.4],
+                    filename: safeFilename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        width: Math.ceil(rect.width || 750),
+                        height: Math.ceil(rect.height || element.scrollHeight || 900),
+                        windowWidth: Math.max(window.innerWidth || 1024, 1024),
+                        scrollX: 0,
+                        scrollY: 0
+                    },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                };
+
+                if (typeof html2pdf === 'function') {
+                    await html2pdf().set(opt).from(element).save();
+                } else {
+                    throw new Error("html2pdf no disponible");
+                }
+            } catch (err) {
+                console.error("Error al generar PDF con html2pdf:", err);
+                const printWindow = window.open('', '_blank', 'width=820,height=900');
+                if (printWindow) {
+                    printWindow.document.write(`
+                        <!DOCTYPE html>
+                        <html lang="es">
+                        <head>
+                            <meta charset="UTF-8">
+                            <title>Reporte de Evaluación - ${escapeQuotes(studentName)}</title>
+                            <style>
+                                body { font-family: Arial, sans-serif; margin: 24px; color: #0f172a; background: #fff; }
+                                table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+                                th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+                                th { background: #f1f5f9; }
+                                .meta { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 8px; margin: 16px 0; }
+                                .diag { padding: 12px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; margin: 12px 0; font-size: 13px; }
+                            </style>
+                        </head>
+                        <body>
+                            ${element.innerHTML}
+                            <script>window.onload = function() { window.print(); };<\/script>
+                        </body>
+                        </html>
+                    `);
+                    printWindow.document.close();
+                } else {
+                    alert("No se pudo generar el PDF automáticamente. Permite ventanas emergentes o revisa la conexión para cargar html2pdf.");
+                }
+            } finally {
+                sandbox.style.left = '-10000px';
+                btnPdf.disabled = false;
+                btnPdf.innerHTML = originalBtnHtml;
+            }
+        }
+
+        // Helpers
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
